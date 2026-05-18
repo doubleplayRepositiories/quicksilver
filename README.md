@@ -1,10 +1,4 @@
-________        .__        __           .__.__                     
-\_____  \  __ __|__| ____ |  | __  _____|__|  |___  __ ___________ 
- /  / \  \|  |  \  |/ ___\|  |/ / /  ___/  |  |\  \/ // __ \_  __ \
-/   \_/.  \  |  /  \  \___|    <  \___ \|  |  |_\   /\  ___/|  | \/
-\_____\ \_/____/|__|\___  >__|_ \/____  >__|____/\_/  \___  >__|   
-       \__>             \/     \/     \/                  \/       
-
+# Quicksliver
        
 Quicksilver is a next-generation web browser engineered for extreme performance and deep developer customization. By replacing legacy rendering bloat with a lightweight architecture, Quicksilver uses **3x less RAM than Google Chrome** while giving developers total control over the browsing experience. 
 
