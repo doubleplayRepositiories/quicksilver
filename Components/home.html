@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quicksilver Beta</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-image: url("images/homescreen.bg.gif"); 
+            background-repeat: no-repeat; 
+            background-size: cover; 
+            background-attachment: fixed;
+            font-family: sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; 
+        }
+
+        .top-bar {
+            width: 100%;
+            height: 45px;             
+            background-color: rgba(20, 20, 20, 0.6); 
+            backdrop-filter: blur(10px); 
+            display: flex;
+            align-items: center;      
+            padding: 0 15px;          
+            box-sizing: border-box;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); 
+            z-index: 10;
+        }
+
+        .nav-arrows {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: 15px;
+        }
+
+        .arrow-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+        }
+
+        .arrow-btn img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .browser-search-container {
+            flex: 1;
+            height: 32px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-bar {
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 0 15px;
+            color: white;
+            font-size: 13px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .search-bar::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .search-bar:focus {
+            background-color: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .profile-badge-container {
+            margin-left: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: none;
+            padding: 0;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .profile-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1; 
+            height: calc(100vh - 45px);
+            position: relative;
+        }
+
+        .sidebar {
+            width: 160px; 
+            height: 100%;
+            background-color: rgba(30, 30, 30, 0.85); 
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column; 
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .sidebar-header {
+            width: 100%;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            padding-left: 15px;
+            box-sizing: border-box;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .new-tab-launcher {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+        }
+
+        .new-tab-launcher img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .sidebar-tabs-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .sidebar-item {
+            width: 100%;
+            height: 38px;
+            padding: 0 12px;
+            background-color: transparent;
+            color: #eee;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-sizing: border-box;
+            gap: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .sidebar-item.active {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar-item-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .sidebar-icon {
+            width: 16px;
+            height: 16px;
+            object-fit: contain;
+            flex-shrink: 0;
+            border-radius: 2px;
+        }
+
+        .tab-text-label {
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: clip; 
+        }
+
+        .tab-close-x {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 14px;
+            cursor: pointer;
+            padding: 0 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 2px;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .tab-close-x:hover {
+            background-color: rgba(255, 80, 80, 0.2);
+            color: #ff8080;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 40px;
+            color: white;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .clock-container {
+            display: flex;
+            flex-direction: column;
+            position: absolute;
+            top: 40px;
+            left: 40px;
+        }
+
+        .time-display {
+            font-size: 72px;
+            font-weight: 300;
+            line-height: 1;
+            margin: 0;
+        }
+
+        .date-display {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 8px;
+        }
+
+        .grid-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            max-width: 80%;
+        }
+
+        .bookmark-card {
+            width: 120px;
+            height: 120px;
+            background-color: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            gap: 12px;
+            transition: background 0.2s, transform 0.2s;
+            text-decoration: none;
+            color: white;
+            box-sizing: border-box;
+            padding: 10px;
+            position: relative;
+        }
+
+        .bookmark-card:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.03);
+        }
+
+        .bookmark-card:hover .delete-bookmark-btn {
+            display: flex;
+        }
+
+        .bookmark-img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+
+        .plus-icon {
+            font-size: 32px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 300;
+        }
+
+        .bookmark-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+            width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .delete-bookmark-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 16px;
+            height: 16px;
+            background-color: rgba(200, 50, 50, 0.8);
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 10px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .delete-bookmark-btn:hover {
+            background-color: rgba(255, 50, 50, 1);
+        }
+
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background-color: rgba(30, 30, 30, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 24px;
+            width: 320px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 16px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .modal-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .modal-field label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .modal-input {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: white;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .modal-input:focus {
+            border-color: rgba(255, 255, 255, 0.3);
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .modal-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            border: none;
+            font-weight: 500;
+        }
+
+        .modal-btn.cancel {
+            background-color: transparent;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .modal-btn.cancel:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .modal-btn.confirm {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .modal-btn.confirm:hover {
+            background-color: #2563eb;
+        }
+
+        .command-dock {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .command-output-log {
+            background-color: rgba(15, 15, 15, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 11px;
+            color: #00ff66;
+            max-height: 120px;
+            overflow-y: auto;
+            display: none;
+            white-space: pre-wrap;
+            box-sizing: border-box;
+        }
+
+        .command-input {
+            width: 100%;
+            background-color: rgba(15, 15, 15, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: #888;
+            font-size: 12px;
+            outline: none;
+            font-family: monospace;
+            box-sizing: border-box;
+        }
+
+        .command-input:focus {
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="nav-arrows">
+            <button class="arrow-btn" onclick="handleNavigation('back')"><img src="images/blue_left.png" alt="Back"></button>
+            <button class="arrow-btn" onclick="handleNavigation('forward')"><img src="images/blue_right.png" alt="Forward"></button>
+            <button class="arrow-btn" onclick="handleNavigation('refresh')"><img src="images/refresh_icon.png" alt="Refresh"></button>
+        </div>
+
+        <div class="browser-search-container">
+            <input type="text" class="search-bar" id="search-input" value="about:blank" onkeydown="handleSearchSubmit(event)">
+        </div>
+
+        <div class="profile-badge-container">
+            <button class="profile-btn"><img src="images/profile_icon.png" alt="User"></button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <button class="new-tab-launcher" onclick="handleNewTabAction()">
+                    <img src="images/green_icon.png" alt="New Tab">
+                </button>
+            </div>
+
+            <div class="sidebar-tabs-list" id="sidebar-tabs-list">
+                <div class="sidebar-item active" onclick="switchTab(this)">
+                    <div class="sidebar-item-left">
+                        <img src="images/blank_doc.png" class="sidebar-icon" alt="">
+                        <span class="tab-text-label">New Tab</span>
+                    </div>
+                    <button class="tab-close-x" onclick="handleCloseTabAction(event, this)">×</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-area">
+            
+            <div class="clock-container">
+                <h1 class="time-display" id="clock-time">23:00</h1>
+                <div class="date-display" id="clock-date">May 17, 2026</div>
+            </div>
+
+            <div class="grid-container" id="bookmark-grid">
+                <div class="bookmark-card" id="add-bookmark-trigger" onclick="openBookmarkModal()">
+                    <div class="plus-icon">+</div>
+                    <div class="bookmark-label">New bookmark</div>
+                </div>
+            </div>
+
+            <div class="command-dock">
+                <div class="command-output-log" id="console-log"></div>
+                <input type="text" class="command-input" placeholder="Type a command or note..." onkeydown="handleCommandSubmit(event)">
+            </div>
+
+        </div>
+
+        <!-- Custom HTML In-Site UI Bookmark GUI Overlay Overlay -->
+        <div class="modal-overlay" id="bookmark-modal">
+            <div class="modal-content">
+                <h3 class="modal-title">New Bookmark</h3>
+                <div class="modal-field">
+                    <label for="modal-bm-name">Bookmark description title:</label>
+                    <input type="text" id="modal-bm-name" class="modal-input" placeholder="e.g., Google" autocomplete="off">
+                </div>
+                <div class="modal-field">
+                    <label for="modal-bm-url">Destination link location context:</label>
+                    <input type="text" id="modal-bm-url" class="modal-input" placeholder="e.g., google.com" autocomplete="off">
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn cancel" onclick="closeBookmarkModal()">Cancel</button>
+                    <button class="modal-btn confirm" onclick="submitBookmarkModal()">OK</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function sendBlinkMessage(action, data = {}) {
+            const message = { source: 'custom-startpage', action: action, ...data };
+            if (window.chrome && chrome.runtime && chrome.runtime.sendMessage) {
+                chrome.runtime.sendMessage(message);
+            }
+            if (window.BlinkBridge) {
+                window.BlinkBridge.postMessage(JSON.stringify(message));
+            }
+            window.postMessage(message, "*");
+        }
+
+        function formatTabTitle(rawTitle) {
+            if (rawTitle.length > 12) {
+                return rawTitle.substring(0, 12);
+            }
+            return rawTitle;
+        }
+
+        function extractDomain(url) {
+            try {
+                let domain = new URL(url).hostname;
+                return domain;
+            } catch(e) {
+                return url;
+            }
+        }
+
+        function handleSearchSubmit(event) {
+            if (event.key === 'Enter') {
+                const query = document.getElementById('search-input').value;
+                if (query.trim() !== "") {
+                    const activeItem = document.querySelector('.sidebar-item.active');
+                    const activeLabel = activeItem.querySelector('.tab-text-label');
+                    const activeIcon = activeItem.querySelector('.sidebar-icon');
+                    
+                    if (activeLabel) {
+                        activeLabel.innerText = formatTabTitle(query);
+                    }
+                    if (activeIcon && query !== "about:blank") {
+                        activeIcon.src = `https://google.com{extractDomain(query)}`;
+                    }
+                    sendBlinkMessage('search_submit', { query: query });
+                }
+            }
+        }
+
+        function handleCommandSubmit(event) {
+            if (event.key === 'Enter') {
+                const cmd = event.target.value.trim();
+                const logPanel = document.getElementById('console-log');
+                
+                if (cmd !== "") {
+                    if (cmd === '/help') {
+                        logPanel.style.display = 'block';
+                        logPanel.innerText = "System Commands Available:\n/help - Display menu matrices\n/clear - Flush active terminal log text";
+                    } else if (cmd === '/clear') {
+                        logPanel.innerText = "";
+                        logPanel.style.display = 'none';
+                    } else {
+                        sendBlinkMessage('command_execute', { command: cmd });
+                    }
+                    event.target.value = "";
+                }
+            }
+        }
+
+        function handleNavigation(direction) {
+            sendBlinkMessage('navigation_click', { direction: direction });
+        }
+
+        function handleNewTabAction() {
+            const container = document.getElementById('sidebar-tabs-list');
+            const newTab = document.createElement('div');
+            newTab.className = 'sidebar-item';
+            newTab.onclick = function() { switchTab(this); };
+            
+            const titleText = "New Tab";
+            const processedTitle = formatTabTitle(titleText);
+
+            newTab.innerHTML = `
+                <div class="sidebar-item-left">
+                    <img src="images/blank_doc.png" class="sidebar-icon" alt="">
+                    <span class="tab-text-label">${processedTitle}</span>
+                </div>
+                <button class="tab-close-x" onclick="handleCloseTabAction(event, this)">×</button>
+            `;
+            container.appendChild(newTab);
+            switchTab(newTab);
+            sendBlinkMessage('create_tab', { timestamp: Date.now() });
+        }
+
+        function handleCloseTabAction(event, buttonElement) {
+            event.stopPropagation(); 
+            const tabItem = buttonElement.closest('.sidebar-item');
+            const container = document.getElementById('sidebar-tabs-list');
+            
+            if (container.children.length <= 1) {
+                const logPanel = document.getElementById('console-log');
+                logPanel.style.display = 'block';
+                logPanel.innerText = "Error: Cannot drop core viewport layout. Last remaining tab cannot be destroyed.";
+                return;
+            }
+            
+            if (tabItem.classList.contains('active')) {
+                if (tabItem.previousElementSibling) {
+                    switchTab(tabItem.previousElementSibling);
+                } else if (tabItem.nextElementSibling) {
+                    switchTab(tabItem.nextElementSibling);
+                }
+            }
+            
+            tabItem.remove();
+            sendBlinkMessage('close_tab', { remainingTabs: container.children.length });
+        }
+
+        function switchTab(tabElement) {
+            document.querySelectorAll('.sidebar-item').forEach(t => t.classList.remove('active'));
+            tabElement.classList.add('active');
+            
+            const textLabel = tabElement.querySelector('.tab-text-label').innerText;
+            document.getElementById('search-input').value = textLabel === "New Tab" ? "about:blank" : textLabel;
+            
+            sendBlinkMessage('switch_tab', { tabTitle: textLabel });
+        }
+
+        function loadStoredBookmarks() {
+            const stored = localStorage.getItem('browser_dashboard_bookmarks');
+            if (stored) {
+                const bookmarks = JSON.parse(stored);
+                bookmarks.forEach(bm => renderBookmarkCard(bm.title, bm.url));
+            }
+        }
+
+        function saveBookmarkToStorage(title, url) {
+            const stored = localStorage.getItem('browser_dashboard_bookmarks');
+            const bookmarks = stored ? JSON.parse(stored) : [];
+            bookmarks.push({ title: title, url: url });
+            localStorage.setItem('browser_dashboard_bookmarks', JSON.stringify(bookmarks));
+        }
+
+        function removeBookmarkFromStorage(url) {
+            const stored = localStorage.getItem('browser_dashboard_bookmarks');
+            if (stored) {
+                let bookmarks = JSON.parse(stored);
+                bookmarks = bookmarks.filter(bm => bm.url !== url);
+                localStorage.setItem('browser_dashboard_bookmarks', JSON.stringify(bookmarks));
+            }
+        }
+
+        function renderBookmarkCard(name, url) {
+            const grid = document.getElementById('bookmark-grid');
+            const trigger = document.getElementById('add-bookmark-trigger');
+
+            const cardLink = document.createElement('a');
+            cardLink.className = 'bookmark-card';
+            cardLink.href = url;
+            cardLink.target = "_blank";
+            
+            cardLink.innerHTML = `
+                <button class="delete-bookmark-btn" onclick="deleteBookmark(event, '${url}', this)">×</button>
+                <img src="https://google.com{extractDomain(url)}" class="bookmark-img" onerror="this.src='images/blank_doc.png'">
+                <div class="bookmark-label">${name}</div>
+            `;
+
+            grid.insertBefore(cardLink, trigger);
+        }
+
+        // GUI Modal Interface Methods replacing window.prompt completely
+        function openBookmarkModal() {
+            document.getElementById('modal-bm-name').value = '';
+            document.getElementById('modal-bm-url').value = '';
+            document.getElementById('bookmark-modal').style.display = 'flex';
+            document.getElementById('modal-bm-name').focus();
+        }
+
+        function closeBookmarkModal() {
+            document.getElementById('bookmark-modal').style.display = 'none';
+        }
+
+        function submitBookmarkModal() {
+            const name = document.getElementById('modal-bm-name').value.trim();
+            let url = document.getElementById('modal-bm-url').value.trim();
+            
+            if (!name || !url) {
+                alert("Both name and URL fields are required.");
+                return;
+            }
+
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+            }
+
+            renderBookmarkCard(name, url);
+            saveBookmarkToStorage(name, url);
+            sendBlinkMessage('bookmark_added', { title: name, address: url });
+            closeBookmarkModal();
+        }
+
+        function deleteBookmark(event, url, button) {
+            event.preventDefault(); 
+            event.stopPropagation();
+            
+            removeBookmarkFromStorage(url);
+            button.closest('.bookmark-card').remove();
+        }
+
+        function updateClockSystem() {
+            const now = new Date();
+            let hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            
+            document.getElementById('clock-time').innerText = `${hours}:${minutes}`;
+
+            const options = { month: 'long', day: 'numeric', year: 'numeric' };
+            let dateString = now.toLocaleDateString('en-US', options);
+            
+            document.getElementById('clock-date').innerText = dateString;
+        }
+
+        loadStoredBookmarks();
+        setInterval(updateClockSystem, 1000);
+        updateClockSystem();
+    </script>
+</body>
+</html>
